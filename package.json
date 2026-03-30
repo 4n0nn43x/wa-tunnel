@@ -1,44 +1,45 @@
 {
   "name": "wa-tunnel",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "Tunneling internet traffic through WhatsApp",
+  "type": "module",
   "scripts": {
-    "client": "node src/client.js",
-    "server": "node src/server.js",
-    "prettier-fix": "prettier --write **/*.js",
-    "eslint-fix": "eslint --fix **/*.js"
+    "build": "tsup",
+    "client": "node dist/client.js",
+    "server": "node dist/server.js",
+    "dev:client": "tsx src/client.ts",
+    "dev:server": "tsx src/server.ts",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src",
+    "lint:fix": "eslint --fix src"
   },
   "keywords": [
     "whatsapp",
     "tunneling",
-    "dnstunneling",
     "freeinternet"
   ],
   "author": "aleixrodriala",
   "license": "ISC",
-  "lint-staged": {
-    "src/**/*.{js}": [
-      "prettier --write",
-      "eslint --fix"
-    ],
-    "src/**/*.{json}": "prettier --write"
-  },
   "dependencies": {
-    "@adiwajshing/baileys": "^4.4.0",
-    "pino": "^8.7.0",
-    "pino-pretty": "^9.1.1",
-    "qrcode-terminal": "^0.12.0",
-    "uint8-to-base64": "^0.2.0",
-    "yargs": "^17.6.2"
+    "baileys": "^7.0.0-rc.9",
+    "pino": "^9.4.0",
+    "pino-pretty": "^11.3.0",
+    "yargs": "^17.7.2"
   },
   "devDependencies": {
-    "eslint": "^8.28.0",
-    "eslint-config-airbnb-base": "^15.0.0",
-    "eslint-config-prettier": "^8.5.0",
-    "eslint-plugin-import": "^2.26.0",
-    "eslint-plugin-prettier": "^4.2.1",
-    "husky": "^8.0.2",
-    "lint-staged": "^13.0.3",
-    "prettier": "^2.7.1"
+    "@types/node": "^22.0.0",
+    "@types/yargs": "^17.0.35",
+    "@typescript-eslint/eslint-plugin": "^8.0.0",
+    "@typescript-eslint/parser": "^8.0.0",
+    "@vitest/coverage-v8": "^2.1.0",
+    "eslint": "^8.57.0",
+    "eslint-config-prettier": "^9.1.0",
+    "prettier": "^3.3.0",
+    "tsup": "^8.3.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0",
+    "vitest": "^2.1.0"
   }
 }
