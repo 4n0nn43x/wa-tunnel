@@ -129,4 +129,10 @@ dist
 .yarn/install-state.gz
 .pnp.*
 package-lock.json
-*.json
+
+# WhatsApp auth state files (legacy single-file format)
+*auth.json
+
+# Auth state folders
+clientauth/
+serverauth/
