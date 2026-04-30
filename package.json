@@ -13,7 +13,8 @@
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src",
-    "lint:fix": "eslint --fix src"
+    "lint:fix": "eslint --fix src",
+    "build:mobile": "tsup --config tsup.mobile.config.ts"
   },
   "keywords": [
     "whatsapp",
