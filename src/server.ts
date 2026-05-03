@@ -34,6 +34,11 @@ const argv = await yargs(hideBin(process.argv))
           default: false,
           type: 'boolean',
         })
+        .option('transparent', {
+          describe: 'Extract HOST:PORT from first chunk instead of using a fixed proxy (for mobile tun2socks clients)',
+          default: false,
+          type: 'boolean',
+        })
         .version(false)
     },
   )
@@ -42,7 +47,11 @@ const argv = await yargs(hideBin(process.argv))
 const proxyHost = argv.proxyHost as string
 const proxyPort = argv.proxyPort as number
 const disableFiles = argv.disableFiles as boolean
+const transparent = argv.transparent as boolean
 const phoneNumber = argv.phoneNumber as string | undefined
+
+// In transparent mode, pending dest headers for new sockets not yet connected
+const pendingDest = new Map<string, Map<string, { host: string; port: number }>>()
 
 const remoteNums = argv.clientWaNums
   ? (argv.clientWaNums as string).split(',').map((n) => `${n.trim()}@s.whatsapp.net`)
@@ -80,9 +89,25 @@ const waSock = await startSock(
       logger(`New connection [${senderJid}] -> ${socketNumber}`)
       const client = new net.Socket()
 
-      client.connect(proxyPort, proxyHost, () => {
-        logger(`Started [${senderJid}] -> ${socketNumber}`)
-        client.write(decryptedData)
+      let connectHost = proxyHost
+      let connectPort = proxyPort
+      let firstPayload = decryptedData
+
+      // Transparent mode: first chunk carries "HOST:PORT\n" prefix
+      if (transparent) {
+        const nlIdx = decryptedData.indexOf('\n')
+        if (nlIdx !== -1) {
+          const header = decryptedData.subarray(0, nlIdx).toString()
+          const lastColon = header.lastIndexOf(':')
+          connectHost = header.slice(0, lastColon)
+          connectPort = parseInt(header.slice(lastColon + 1), 10)
+          firstPayload = decryptedData.subarray(nlIdx + 1)
+        }
+      }
+
+      client.connect(connectPort, connectHost, () => {
+        logger(`Started [${senderJid}] -> ${socketNumber} => ${connectHost}:${connectPort}`)
+        if (firstPayload.length > 0) client.write(firstPayload)
       })
 
       client.on('data', (data) => {
@@ -128,4 +153,8 @@ const waSock = await startSock(
   },
 )
 
-logger(`wa-tunnel server started — proxy: ${proxyHost}:${proxyPort}`)
+if (transparent) {
+  logger('wa-tunnel server started — transparent mode (dest from first chunk)')
+} else {
+  logger(`wa-tunnel server started — proxy: ${proxyHost}:${proxyPort}`)
+}
