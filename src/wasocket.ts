@@ -39,6 +39,7 @@ export interface StartSockOptions {
   phoneNumber?: string
   remoteNums?: string[]
   disableFiles?: boolean
+  onPairingCode?: (code: string) => void
 }
 
 export interface WASockHandle {
@@ -73,7 +74,10 @@ export async function startSock(
     if (!sock.authState.creds.registered && options.phoneNumber) {
       sock
         .requestPairingCode(options.phoneNumber)
-        .then((code) => logger(`Pairing code: ${code}`))
+        .then((code) => {
+          logger(`Pairing code: ${code}`)
+          options.onPairingCode?.(code)
+        })
         .catch((err: unknown) => logger(`Pairing code error: ${String(err)}`, 'ERROR'))
     }
 

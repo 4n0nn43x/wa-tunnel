@@ -41,6 +41,7 @@ rnBridge.channel.on('start', async (config: StartConfig) => {
         authFolder,
         phoneNumber: config.phoneNumber,
         remoteNums: [remoteJid],
+        onPairingCode: (code) => rnBridge.channel.post('pairing-code', code),
       },
       (_senderJid, socketId, data) => {
         activeSockets.get(socketId)?.write(data)
