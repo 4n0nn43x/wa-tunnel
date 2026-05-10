@@ -97,6 +97,10 @@ ssh root@localhost -p 1080
 
 Works with Firefox, Chrome (via system proxy settings), curl, and any TCP-based tool.
 
+## Android app
+
+**wa-tunnel-app** wraps this into a full Android VPN app — see [wa-tunnel-app](../wa-tunnel-app).
+
 ## Options
 
 | Flag | Description |
@@ -104,6 +108,7 @@ Works with Firefox, Chrome (via system proxy settings), curl, and any TCP-based 
 | `--phone-number` | Your WA number in E.164 format (e.g. `22961234567`) for pairing code auth |
 | `--disable-files` | Disable file messages (use if your account can't send files) |
 | `--client-wa-nums` | Server only: comma-separated allowed client numbers |
+| `--transparent` | Server only: extract destination from first chunk — no upstream proxy needed (used by mobile app) |
 
 ## Performance
 
@@ -125,7 +130,8 @@ src/
     └── buffer-utils.ts  # Iterative indexOfMulti, base64, splitBuffer
 tests/
 ├── buffer-utils.test.ts
-└── protocol.test.ts
+├── protocol.test.ts
+└── socks5.test.ts
 ```
 
 ## Development
