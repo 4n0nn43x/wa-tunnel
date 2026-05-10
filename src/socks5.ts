@@ -28,7 +28,7 @@ export function handleSocks5(socket: net.Socket, cb: Socks5Callback): void {
   let step: 'auth' | 'request' = 'auth'
   let buf = Buffer.alloc(0)
 
-  socket.on('data', (chunk: Buffer) => {
+  const onData = (chunk: Buffer): void => {
     buf = Buffer.concat([buf, chunk])
 
     if (step === 'auth') {
@@ -46,7 +46,7 @@ export function handleSocks5(socket: net.Socket, cb: Socks5Callback): void {
       socket.write(Buffer.from([SOCKS_VERSION, AUTH_NONE]))
       buf = buf.subarray(2 + nmethods)
       step = 'request'
-      return
+      // Fall through: buf may already contain the CONNECT request
     }
 
     if (step === 'request') {
@@ -94,10 +94,10 @@ export function handleSocks5(socket: net.Socket, cb: Socks5Callback): void {
       // Send success reply
       socket.write(Buffer.from([SOCKS_VERSION, REP_SUCCESS, 0x00, ATYP_IPV4, 0, 0, 0, 0, 0, 0]))
 
-      // Remove this listener before handing off
-      socket.removeAllListeners('data')
+      // Remove SOCKS5 handler before handing off the raw socket
+      socket.off('data', onData)
 
-      // Any remaining bytes in buf after the CONNECT request are payload
+      // Any remaining bytes after the CONNECT request are application payload
       const leftover = buf.subarray(addrEnd + 2)
 
       cb({ destHost, destPort, socket })
@@ -106,7 +106,8 @@ export function handleSocks5(socket: net.Socket, cb: Socks5Callback): void {
         socket.emit('data', leftover)
       }
     }
-  })
+  }
 
+  socket.on('data', onData)
   socket.on('error', (err) => logger(`SOCKS5 error: ${err.message}`, 'ERROR'))
 }
